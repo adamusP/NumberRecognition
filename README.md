@@ -71,6 +71,14 @@ python scripts/training.py --mode digits
 python scripts/training.py --mode signs
 ```
 
+Test training without changing the included model:
+
+```powershell
+python scripts/training.py --mode signs --sample-limit 120 --batch-size 20 --new-sample-size 0 --skip-test --output models/training-test.json
+```
+
+This writes a temporary model to `models/training-test.json` and leaves `models/networkData.json` unchanged.
+
 Run smoke tests:
 
 ```powershell

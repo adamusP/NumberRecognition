@@ -20,20 +20,23 @@ from creating_signs import *
 
 
 class Training:
-    def __init__(self, mode, bs, new_sample_size, network):
+    def __init__(self, mode, bs, new_sample_size, network, sample_limit=None):
 
         self.mode = mode
         self.batchsize = bs
         self.network = network
+        self.sample_limit = sample_limit
 
         if self.mode == "digits":
             self.images, self.labels = MNIST(str(DATABASE_DIR)).load_training()
             self.images = [[a / 255 for a in image] for image in self.images]
             self.samples = [Sample(self.images[i], self.labels[i], self.network) for i in range(len(self.labels))]
+            if self.sample_limit:
+                self.samples = self.samples[:self.sample_limit]
             self.samples += add_samples(self.samples, new_sample_size)
 
         elif self.mode == "signs":
-            self.images = create_signs(40000)
+            self.images = create_signs(self.sample_limit or 40000)
             self.images = [connect_lists(a) for a in self.images]
             self.labels = [i % 6 for i in range(len(self.images))]
             self.samples = [Sample(self.images[i], self.labels[i], self.network) for i in range(len(self.labels))]
@@ -128,15 +131,16 @@ def testing(mode, network):
 
     print("Testing complete. Success rate: " + str(round(100 * right_answers / len(samples), 2)) + " %")
 
-def saving(mode, network):
+def saving(mode, network, output_path):
 
     with open(MODEL_PATH, "r") as file:
         data = load(file)
 
     data[mode] = [[[neuron.weights, neuron.bias] for neuron in layer.neurons] for layer in network.layers]
     jsonData = dumps(data)
-    
-    with open(MODEL_PATH, "w") as file:
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(output_path, "w") as file:
         file.write(jsonData)
 
 
@@ -160,6 +164,9 @@ if __name__ == '__main__':
     parser.add_argument("--mode", choices=["digits", "signs"], default="digits")
     parser.add_argument("--batch-size", type=int, default=100)
     parser.add_argument("--new-sample-size", type=int, default=4)
+    parser.add_argument("--sample-limit", type=int)
+    parser.add_argument("--output", type=Path, default=MODEL_PATH)
+    parser.add_argument("--skip-test", action="store_true")
     args = parser.parse_args()
 
     m = args.mode
@@ -168,11 +175,13 @@ if __name__ == '__main__':
 
     print("Loading...")
 
-    t = Training(m, args.batch_size, args.new_sample_size, nn)
+    t = Training(m, args.batch_size, args.new_sample_size, nn, args.sample_limit)
     t.run()
     t = None
 
-    print("Training complete.\nTesting...")
-    testing(m, nn)
-    saving(m, nn)
-    print("Saved.")
+    if not args.skip_test:
+        print("Training complete.\nTesting...")
+        testing(m, nn)
+
+    saving(m, nn, args.output)
+    print("Saved to " + str(args.output))
