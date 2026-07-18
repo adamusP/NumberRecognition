@@ -1,5 +1,6 @@
 import tkinter as tk
 from json import load
+from pathlib import Path
 from random import choice
 from mnist import MNIST
 
@@ -7,16 +8,20 @@ from image_processing import *
 from NeuralNetwork import *
 from creating_signs import *
 
+ROOT_DIR = Path(__file__).resolve().parent.parent
+MODEL_PATH = ROOT_DIR / "models" / "networkData.json"
+DATABASE_DIR = ROOT_DIR / "database"
+
 class Application:
     def __init__(self, mode):
 
-        with open("networkData.json", "r") as file:
+        with open(MODEL_PATH, "r") as file:
             data = load(file)[mode]
         
         self.nn = NeuralNetwork(list(range(10)) if mode == "digits" else ["+", "-", "*", "/", "(", ")"])
         self.nn.set_up([len(a) for a in data], data)
 
-        self.images = MNIST("database").load_testing()[0]
+        self.images = MNIST(str(DATABASE_DIR)).load_testing()[0]
         self.signs = [connect_lists(a) for a in create_signs(400)]
 
         self.drawing = False

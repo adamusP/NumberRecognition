@@ -1,9 +1,14 @@
 import tkinter as tk
 from json import load
+from pathlib import Path
 
 from image_processing import *
 from NeuralNetwork import *
 from solving import *
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+MODEL_PATH = ROOT_DIR / "models" / "networkData.json"
+HELP_PATH = Path(__file__).resolve().parent / "help.txt"
 
 #import os
 #print("Current Working Directory:", os.getcwd())
@@ -11,7 +16,7 @@ from solving import *
 class Application:
     def __init__(self):
 
-        with open("networkData.json", "r") as file:
+        with open(MODEL_PATH, "r") as file:
             data = load(file)
         
         self.nn_d = NeuralNetwork(list(range(10)))
@@ -83,7 +88,7 @@ class Application:
         win.resizable(0, 0)
         win.configure(bg = "lightgrey")
 
-        with open("help.txt", "r", encoding="utf-8") as file:
+        with open(HELP_PATH, "r", encoding="utf-8") as file:
             tk.Label(win, text = file.read(), font = ("Arial 12"), 
             bg = "lightgrey").place(relx = 0.5, rely = 0.5, anchor = "center")
 

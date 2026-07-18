@@ -8,7 +8,7 @@ A Tkinter app that recognizes handwritten digits and arithmetic signs, then eval
 - Draw operators with the right mouse button.
 - Supports `+`, `-`, `*`, `/`, `(`, and `)`.
 - Uses MNIST data for digit training and generated samples for arithmetic signs.
-- Includes saved model weights in `networkData.json`.
+- Includes saved model weights in `models/networkData.json`.
 
 ## Setup
 
@@ -18,22 +18,36 @@ Install Python 3.10+ and the dependencies:
 pip install -r requirements.txt
 ```
 
-Run the main app:
+Try arithmetic recognition:
 
 ```powershell
-python gui.py
+python src/gui.py
 ```
 
-Run the single-character test UI:
+Try digit recognition:
 
 ```powershell
-python gui_test.py
+python src/gui_test.py
+```
+
+Evaluate the saved model:
+
+```powershell
+python scripts/evaluate.py --mode digits
+python scripts/evaluate.py --mode signs
+```
+
+Retrain the model:
+
+```powershell
+python scripts/training.py --mode digits
+python scripts/training.py --mode signs
 ```
 
 Run smoke tests:
 
 ```powershell
-python test.py
+python scripts/test.py
 ```
 
 ## Controls
@@ -49,14 +63,17 @@ python test.py
 
 ## Project Structure
 
-- `NeuralNetwork.py`: from-scratch feed-forward neural network and backpropagation
-- `training.py`: MNIST/sign training and model saving
-- `image_processing.py`: centering, scaling, offsets, noise, and image conversion
-- `creating_signs.py`: synthetic arithmetic sign generation
-- `solving.py`: character segmentation and safe arithmetic expression evaluation
-- `gui.py`: full expression drawing UI
-- `gui_test.py`: single digit/sign classifier UI
+- `src/NeuralNetwork.py`: from-scratch feed-forward neural network and backpropagation
+- `src/image_processing.py`: centering, scaling, offsets, noise, and image conversion
+- `src/creating_signs.py`: synthetic arithmetic sign generation
+- `src/solving.py`: character segmentation and safe arithmetic expression evaluation
+- `src/gui.py`: full arithmetic expression drawing UI
+- `src/gui_test.py`: single digit/sign classifier UI
+- `scripts/training.py`: MNIST/sign training and model saving
+- `scripts/evaluate.py`: saved model accuracy check
+- `scripts/test.py`: smoke tests
+- `models/networkData.json`: saved model weights
 
 ## Notes
 
-The committed `database/` folder contains the MNIST IDX files, and `networkData.json` contains trained weights. For a public portfolio repository, consider adding screenshots or a short demo GIF so visitors can understand the result without running the app.
+The committed `database/` folder contains the MNIST IDX files, and `models/networkData.json` contains trained weights. For a public portfolio repository, consider adding screenshots or a short demo GIF so visitors can understand the result without running the app.

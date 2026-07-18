@@ -1,3 +1,14 @@
+import argparse
+from pathlib import Path
+import sys
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+SRC_DIR = ROOT_DIR / "src"
+MODEL_PATH = ROOT_DIR / "models" / "networkData.json"
+DATABASE_DIR = ROOT_DIR / "database"
+
+sys.path.insert(0, str(SRC_DIR))
+
 from mnist import MNIST
 from random import shuffle
 from time import time
@@ -16,7 +27,7 @@ class Training:
         self.network = network
 
         if self.mode == "digits":
-            self.images, self.labels = MNIST("database").load_training()
+            self.images, self.labels = MNIST(str(DATABASE_DIR)).load_training()
             self.images = [[a / 255 for a in image] for image in self.images]
             self.samples = [Sample(self.images[i], self.labels[i], self.network) for i in range(len(self.labels))]
             self.samples += add_samples(self.samples, new_sample_size)
@@ -96,7 +107,7 @@ def add_samples(samples, size):
 def testing(mode, network):
 
     if mode == "digits":
-        images, labels = MNIST("database").load_testing()
+        images, labels = MNIST(str(DATABASE_DIR)).load_testing()
     else:
         images = create_signs(2000)
         labels = [i % 6 for i in range(len(images))]
@@ -119,13 +130,13 @@ def testing(mode, network):
 
 def saving(mode, network):
 
-    with open("networkData.json", "r") as file:
+    with open(MODEL_PATH, "r") as file:
         data = load(file)
 
     data[mode] = [[[neuron.weights, neuron.bias] for neuron in layer.neurons] for layer in network.layers]
     jsonData = dumps(data)
     
-    with open("networkData.json", "w") as file:
+    with open(MODEL_PATH, "w") as file:
         file.write(jsonData)
 
 
@@ -145,13 +156,19 @@ def create_network(mode):
 
 if __name__ == '__main__':
 
-    m = "digits"
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--mode", choices=["digits", "signs"], default="digits")
+    parser.add_argument("--batch-size", type=int, default=100)
+    parser.add_argument("--new-sample-size", type=int, default=4)
+    args = parser.parse_args()
+
+    m = args.mode
 
     nn = create_network(m)
 
     print("Loading...")
 
-    t = Training(m, 100, 4, nn)
+    t = Training(m, args.batch_size, args.new_sample_size, nn)
     t.run()
     t = None
 
