@@ -1,0 +1,24 @@
+Hand Written Problem Solver
+
+Controls:
+
+Left Click - Writing Digits
+Right Click - Writing Signs
+Ctrl + Right Click - Erasing
+
+C - Clear Canvas
+T - Toggle Drawing Mode
+
+Left Arrow - Move Left
+Right Arrow - Move Right
+
+
+Possible signs: + - * / ( )
+
+For better program functionality draw big numbers 
+and signs and when drawing multiple digits in a row, 
+leave small gaps between them.
+
+
+
+Created by Adam Póša with MNIST Database.
