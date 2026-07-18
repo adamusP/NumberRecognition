@@ -10,6 +10,23 @@ A Tkinter app that recognizes handwritten digits and arithmetic signs, then eval
 - Uses MNIST data for digit training and generated samples for arithmetic signs.
 - Includes saved model weights in `models/networkData.json`.
 
+## Screenshots
+
+Arithmetic expression recognition:
+
+![Arithmetic recognition example 1](screenshots/operation-1.png)
+![Arithmetic recognition example 2](screenshots/operation-2.png)
+
+Digit recognition:
+
+![Digit recognition example 1](screenshots/digit-1.png)
+![Digit recognition example 2](screenshots/digit-2.png)
+
+Sign recognition:
+
+![Sign recognition example 1](screenshots/sign-1.png)
+![Sign recognition example 2](screenshots/sign-2.png)
+
 ## Install
 
 Install Python 3.10 or newer, then clone the repository and enter the project folder:
