@@ -1,32 +1,32 @@
-from NeuralNetwork import *
-
-import random
-
-inputN = 5
-
-nn = NeuralNetwork([inputN, 2, 2])
+from NeuralNetwork import NeuralNetwork
+from solving import evaluate_expression
 
 
-inputs = [random.randint(0, 100) / 100 for i in range(inputN)]
-correct = [0, 0]
-correct[random.randint(0, 1)] = 1
-for layer in nn.layers:
-    for n in layer.neurons:
-        print(n.weights)
-nn.run(inputs)
-for layer in nn.layers:
-    for n in layer.neurons:
-        print(n.weights)
-nn.backpropagation(correct)
-for layer in nn.layers:
-    for n in layer.neurons:
-        print(n.weights)
+def test_network_smoke():
+    nn = NeuralNetwork([0, 1])
+    nn.set_up([2, 3, 2], None)
+    nn.run([0.25, 0.75])
+
+    assert len(nn.layers[-1].neurons) == 2
+    assert nn.answer(0) in [0, 1]
 
 
-for i in range(1, nn.size):
-        for neuron in nn.layers[i].neurons:
-            neuron.change()
+def test_expression_evaluator():
+    assert evaluate_expression("2+3*4") == 14
+    assert evaluate_expression("(8-2)/3") == 2
 
-for layer in nn.layers:
-        for n in layer.neurons:
-            print(n.weights)
+
+def test_expression_rejects_code():
+    try:
+        evaluate_expression("__import__('os').system('dir')")
+    except ValueError:
+        return
+
+    raise AssertionError("Unsafe expression was not rejected")
+
+
+if __name__ == "__main__":
+    test_network_smoke()
+    test_expression_evaluator()
+    test_expression_rejects_code()
+    print("Smoke tests passed.")

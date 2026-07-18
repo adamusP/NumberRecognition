@@ -1,5 +1,18 @@
+import ast
+import operator
+
 from image_processing import *
 from NeuralNetwork import *
+
+
+OPERATORS = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+    ast.USub: operator.neg,
+    ast.UAdd: operator.pos,
+}
 
 def get_answer(image_d, image_s, nn_d, nn_s):
 
@@ -18,15 +31,31 @@ def get_answer(image_d, image_s, nn_d, nn_s):
         txt += str(char)
 
     try:
-        exec("answer = " + txt, globals())
-    except SyntaxError:
-        return "Syntax error", txt
-    except TypeError:
+        answer = evaluate_expression(txt)
+    except (SyntaxError, ValueError, TypeError):
         return "Syntax error", txt
     except ZeroDivisionError:
-        return "Devision by zero", txt
+        return "Division by zero", txt
  
     return (str(round(answer, 2)), txt) if type(answer) == float and is_not_whole(answer) else (str(int(answer)), txt)
+
+
+def evaluate_expression(expression):
+    parsed = ast.parse(expression, mode="eval")
+    return evaluate_node(parsed.body)
+
+
+def evaluate_node(node):
+    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+        return node.value
+
+    if isinstance(node, ast.BinOp) and type(node.op) in OPERATORS:
+        return OPERATORS[type(node.op)](evaluate_node(node.left), evaluate_node(node.right))
+
+    if isinstance(node, ast.UnaryOp) and type(node.op) in OPERATORS:
+        return OPERATORS[type(node.op)](evaluate_node(node.operand))
+
+    raise ValueError("Unsupported expression")
 
 def analyze(image, nn):
 

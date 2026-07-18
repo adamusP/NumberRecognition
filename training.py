@@ -9,26 +9,27 @@ from creating_signs import *
 
 
 class Training:
-    def __init__(self, mode, bs, new_sample_size):
+    def __init__(self, mode, bs, new_sample_size, network):
 
         self.mode = mode
         self.batchsize = bs
+        self.network = network
 
         if self.mode == "digits":
             self.images, self.labels = MNIST("database").load_training()
             self.images = [[a / 255 for a in image] for image in self.images]
-            self.samples = [Sample(self.images[i], self.labels[i]) for i in range(len(self.labels))]
+            self.samples = [Sample(self.images[i], self.labels[i], self.network) for i in range(len(self.labels))]
             self.samples += add_samples(self.samples, new_sample_size)
 
         elif self.mode == "signs":
             self.images = create_signs(40000)
             self.images = [connect_lists(a) for a in self.images]
             self.labels = [i % 6 for i in range(len(self.images))]
-            self.samples = [Sample(self.images[i], self.labels[i]) for i in range(len(self.labels))]
+            self.samples = [Sample(self.images[i], self.labels[i], self.network) for i in range(len(self.labels))]
         
         shuffle(self.samples)
 
-        self.batches = [Batch(self.samples[i * self.batchsize : (i + 1) * self.batchsize]) for i in range(int(len(self.samples) / self.batchsize))]
+        self.batches = [Batch(self.samples[i * self.batchsize : (i + 1) * self.batchsize], self.network) for i in range(int(len(self.samples) / self.batchsize))]
 
         self.samples, self.images, self.labels = None, None, None
 
@@ -43,32 +44,34 @@ class Training:
 
 
 class Batch:
-    def __init__(self, samples):
+    def __init__(self, samples, network):
         self.samples = samples
+        self.network = network
  
     def run(self):
         costs = []
         for sample in self.samples:
             sample.run()
             costs.append(sample.cost)
-        for i in range(1, nn.size):
-            for neuron in nn.layers[i].neurons:
+        for i in range(1, self.network.size):
+            for neuron in self.network.layers[i].neurons:
                 neuron.change()
         print(sum(costs) / len(costs))
 
 class Sample:
-    def __init__(self, image, label):
+    def __init__(self, image, label, network):
         self.image = image
         self.label = label
+        self.network = network
         self.cost = 0
 
     def run(self):
-        correct = [0 for i in range(10)]
+        correct = [0 for i in range(self.network.layers[-1].size)]
         correct[self.label] = 1
 
-        nn.run(self.image)
-        nn.backpropagation(correct)
-        self.cost = nn.cost_function(correct)
+        self.network.run(self.image)
+        self.network.backpropagation(correct)
+        self.cost = self.network.cost_function(correct)
 
 def convert_time(s):
     hr = int(s / 3600)
@@ -84,14 +87,13 @@ def add_samples(samples, size):
         if c % 1000 == 0:
             print(c / len(samples) * 100, "%")
         for i in range(size):
-            new_image = [a / 255 for a in sample.image]
             new_image = connect_lists(change_image(sample.image))
-            new_sample = Sample(new_image, sample.label)
+            new_sample = Sample(new_image, sample.label, sample.network)
             new.append(new_sample)
 
     return new
 
-def testing(mode):
+def testing(mode, network):
 
     if mode == "digits":
         images, labels = MNIST("database").load_testing()
@@ -99,7 +101,7 @@ def testing(mode):
         images = create_signs(2000)
         labels = [i % 6 for i in range(len(images))]
 
-    samples = [Sample(images[i], labels[i]) for i in range(len(labels))]
+    samples = [Sample(images[i], labels[i], network) for i in range(len(labels))]
 
     right_answers = 0
     for sample in samples:
@@ -110,36 +112,50 @@ def testing(mode):
         else:
             image = connect_lists(center_image(sample.image))
     
-        nn.run(image)
-        right_answers += int(sample.label == nn.answer(0))
+        network.run(image)
+        right_answers += int(sample.label == network.answer(0))
 
     print("Testing complete. Success rate: " + str(round(100 * right_answers / len(samples), 2)) + " %")
 
-def saving(mode):
+def saving(mode, network):
 
     with open("networkData.json", "r") as file:
         data = load(file)
 
-    data[mode] = [[[neuron.weights, neuron.bias] for neuron in layer.neurons] for layer in nn.layers]
+    data[mode] = [[[neuron.weights, neuron.bias] for neuron in layer.neurons] for layer in network.layers]
     jsonData = dumps(data)
     
     with open("networkData.json", "w") as file:
         file.write(jsonData)
 
+
+def create_network(mode):
+    if mode == "digits":
+        network = NeuralNetwork(list(range(10)))
+        network.set_up([28 ** 2, 75, 75, 10], None)
+        return network
+
+    if mode == "signs":
+        network = NeuralNetwork(["+", "-", "*", "/", "(", ")"])
+        network.set_up([28 ** 2, 75, 75, 6], None)
+        return network
+
+    raise ValueError("Unknown training mode: " + mode)
+
+
 if __name__ == '__main__':
 
     m = "digits"
 
-    nn = NeuralNetwork(m)
-    nn.set_up([28 ** 2, 75, 75, 10], None)
+    nn = create_network(m)
 
     print("Loading...")
 
-    t = Training(m, 100, 4)
+    t = Training(m, 100, 4, nn)
     t.run()
     t = None
 
     print("Training complete.\nTesting...")
-    testing(m)
-    saving(m)
+    testing(m, nn)
+    saving(m, nn)
     print("Saved.")
