@@ -1,3 +1,4 @@
+import argparse
 import tkinter as tk
 from json import load
 from pathlib import Path
@@ -182,13 +183,17 @@ def int_color_to_hex(n):
 
 if __name__ == '__main__':
 
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--mode", choices=["digits", "signs"], default="digits")
+    args = parser.parse_args()
+
     size = 600
 
     window = tk.Tk()
-    window.title("Digit/Sign Recognition")
+    window.title("Digit/Sign Recognition - " + args.mode)
     window.geometry(str(size) + "x" + str(int(size * 32 / 30)))
     window.resizable(0, 0)
     window.configure(bg = "lightgrey")
 
-    app = Application("digits")
+    app = Application(args.mode)
     app.start()

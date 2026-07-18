@@ -68,10 +68,16 @@ Run the arithmetic expression recognizer:
 python src/gui.py
 ```
 
-Run the single digit/sign recognizer:
+Run the single digit recognizer:
 
 ```powershell
 python src/gui_test.py
+```
+
+Run the sign recognizer:
+
+```powershell
+python src/gui_test.py --mode signs
 ```
 
 Evaluate the saved model from the command line:
