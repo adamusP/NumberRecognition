@@ -10,27 +10,54 @@ A Tkinter app that recognizes handwritten digits and arithmetic signs, then eval
 - Uses MNIST data for digit training and generated samples for arithmetic signs.
 - Includes saved model weights in `models/networkData.json`.
 
-## Setup
+## Install
 
-Install Python 3.10+ and the dependencies:
+Install Python 3.10 or newer, then clone the repository and enter the project folder:
+
+```powershell
+git clone <repository-url>
+cd NumberRecognition
+```
+
+Create and activate a virtual environment.
+
+On Windows:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+On macOS/Linux:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Install the dependencies:
 
 ```powershell
 pip install -r requirements.txt
 ```
 
-Try arithmetic recognition:
+## Run
+
+The trained model is already included in `models/networkData.json`, so you can run the apps immediately after installing dependencies.
+
+Run the arithmetic expression recognizer:
 
 ```powershell
 python src/gui.py
 ```
 
-Try digit recognition:
+Run the single digit/sign recognizer:
 
 ```powershell
 python src/gui_test.py
 ```
 
-Evaluate the saved model:
+Evaluate the saved model from the command line:
 
 ```powershell
 python scripts/evaluate.py --mode digits
